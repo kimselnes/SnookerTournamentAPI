@@ -55,6 +55,7 @@ namespace SnookerTournamentAPI
 
             app.MapControllers();
 
+            // Kör!
             app.Run();
         }
     }
