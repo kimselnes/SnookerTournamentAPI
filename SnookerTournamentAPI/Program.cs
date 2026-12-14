@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using SnookerTournamentAPI.Data;
 using SnookerTournamentAPI.Repositories;
