@@ -30,8 +30,12 @@ namespace SnookerTournamentAPI.Services
             // Förhindra registrering av samma e-postadress.
             // Hantera även misslyckad registrering på lämpligt sätt.
 
-            await _repository.AddAsync(player);
+            if (await _repository.EmailExistsAsync(player.Email))
+            {
+                throw new InvalidOperationException($"En spelare med e-postadressen {player.Email} finns redan.");
+            }
 
+            await _repository.AddAsync(player);
             return player;
         }
     }

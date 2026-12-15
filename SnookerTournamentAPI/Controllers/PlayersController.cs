@@ -1,7 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using SnookerTournamentAPI.Data;
+﻿using Microsoft.AspNetCore.Mvc;
 using SnookerTournamentAPI.Models;
 using SnookerTournamentAPI.Services;
 
@@ -39,9 +36,22 @@ namespace SnookerTournamentAPI.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(Player player)
         {
+
             var createdPlayer = await _playerService.CreateAsync(player);
-                        
+
             return CreatedAtAction(nameof(GetById), new { id = createdPlayer.Id }, createdPlayer);
+
+            //try
+            //{
+            //    var createdPlayer = await _playerService.CreateAsync(player);
+
+            //    return CreatedAtAction(nameof(GetById), new { id = createdPlayer.Id }, createdPlayer);
+            //}
+            //catch (InvalidOperationException ex)
+            //{
+
+            //    return Conflict(ex.Message);
+            //}
         }
     }
 }
