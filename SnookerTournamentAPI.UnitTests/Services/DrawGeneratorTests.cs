@@ -59,5 +59,22 @@ namespace SnookerTournamentAPI.UnitTests.Services
                 () => _sut.GenerateMatches(1, players));
             Assert.Contains("jämnt antal spelare", exception.Message);
         }
+
+        [Fact]
+        public void GenerateMatches_EightPlayers_CreatesFourMatchesWithEachPlayerOnce()
+        {
+            var players = Enumerable.Range(1, 8)
+                .Select(id => new Player { Id = id }).ToList();
+
+            var matches = _sut.GenerateMatches(1, players);
+
+            var idsInDraw = matches
+                .SelectMany(m => new[] { m.Player1Id, m.Player2Id })
+                .ToList();
+
+            Assert.Equal(players.Count / 2, matches.Count);
+            Assert.Equal(8, idsInDraw.Count);
+            Assert.Equal(8, idsInDraw.Distinct().Count());            
+        }
     }
 }

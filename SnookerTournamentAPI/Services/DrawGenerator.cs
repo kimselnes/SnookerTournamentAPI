@@ -25,11 +25,22 @@ namespace SnookerTournamentAPI.Services
                 throw new InvalidOperationException("Turnering måste ha ett jämnt antal spelare registrerade!");
 
             // Slumpa och para ihop spelarna, Varje spelare får förekomma en gång.
-            //players = players.OrderBy(_ => Random.Shared.Next()).ToList();
+            var shuffledPlayers = players.OrderBy(_ => Random.Shared.Next()).ToList();
+
+            var matches = new List<Match>();
+            for (int i = 0; i < shuffledPlayers.Count; i+=2)
+            {
+                matches.Add(new Match
+                {
+                    TournamentId = tournamentId,
+                    Player1Id = shuffledPlayers[i].Id,
+                    Player2Id = shuffledPlayers[i+1].Id
+                });
+            }
 
             // Hantera även försök till otillåten lottning.
 
-            throw new NotImplementedException();
+            return matches;
         }
     }
 }
