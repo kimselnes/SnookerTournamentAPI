@@ -19,10 +19,6 @@ namespace SnookerTournamentAPI.UnitTests.Services
         }
 
 
-
-        //        KRAV-04 – Dubbelanmälan
-        // Samma spelare får endast vara anmäld en gång till samma turnering.
-        // Ett försök att anmäla samma spelare igen ska nekas.
         [Fact]
         public async Task RegisterPlayerAsync_IfPlayerAlreadyRegistered_ReturnAlreadyRegistered()
         {
@@ -90,30 +86,5 @@ namespace SnookerTournamentAPI.UnitTests.Services
             _mockTournamentRepository.Verify(r => r
                 .AddRegistrationAsync(It.IsAny<TournamentRegistration>()), Times.Once);
         }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        //public async Task<RegistrationResult> RegisterPlayerAsync(int tournamentId, int playerId)
-
-        //    var tournament = await _tournamentRepository.GetByIdAsync(tournamentId);
-
-        //    if (tournament is null) return RegistrationResult.TournamentNotFound;
-
-        //    var player = await _playerRepository.GetByIdAsync(playerId);
-
-        //    if (player is null) return RegistrationResult.PlayerNotFound;
     }
 }
