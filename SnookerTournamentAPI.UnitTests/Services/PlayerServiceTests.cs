@@ -18,13 +18,15 @@ namespace SnookerTournamentAPI.UnitTests.Services
         [Fact]
         public async Task CreateAsync_DuplicateEmail_ThrowsInvalidOperationException()
         {
+            string email = "test@example.com";
+
             _mockRepository
-                .Setup(r => r.EmailExistsAsync("test@example.com"))
+                .Setup(r => r.EmailExistsAsync(email))
                 .ReturnsAsync(true);
 
             var player = new Player
             {
-                Email = "test@example.com"
+                Email = email
             };
 
 
@@ -49,5 +51,10 @@ namespace SnookerTournamentAPI.UnitTests.Services
             Assert.Same(player, result);
             _mockRepository.Verify(r => r.AddAsync(player), Times.Once);
         }
+
+        //        KRAV-04 – Dubbelanmälan
+        // Samma spelare får endast vara anmäld en gång till samma turnering.
+        // Ett försök att anmäla samma spelare igen ska nekas.
+
     }
 }
