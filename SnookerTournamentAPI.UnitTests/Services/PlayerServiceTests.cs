@@ -34,6 +34,7 @@ namespace SnookerTournamentAPI.UnitTests.Services
             _mockRepository.Verify(r => r.AddAsync(It.IsAny<Player>()), Times.Never);
         }
 
+        
         [Fact]
         public async Task CreateAsync_UniqueEmail_CallsAddAsyncOnce()
         {
@@ -52,9 +53,7 @@ namespace SnookerTournamentAPI.UnitTests.Services
             _mockRepository.Verify(r => r.AddAsync(player), Times.Once);
         }
 
-        //        KRAV-04 – Dubbelanmälan
-        // Samma spelare får endast vara anmäld en gång till samma turnering.
-        // Ett försök att anmäla samma spelare igen ska nekas.
+        
 
     }
 }
