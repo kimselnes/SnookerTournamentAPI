@@ -106,6 +106,53 @@ namespace SnookerTournamentAPI.UnitTests.Services
 
 
             Assert.Equal(expected, result);
-        }        
+        }
+
+        [Fact]
+        public async Task DrawMatchesAsync_TournamentNotFound_ThrowsKeyNotFoundException()
+        {
+            _mockTournamentRepository
+                .Setup(r => r.GetByIdAsync(999))
+                .ReturnsAsync((Tournament?)null);
+
+            await Assert.ThrowsAsync<KeyNotFoundException>(() => _sut.DrawMatchesAsync(999));
+
+            _mockDrawGenerator
+                .Verify(s => s.GenerateMatches(It.IsAny<int>(), It.IsAny<List<Player>>()),
+                Times.Never);
+        }
+
+
+
+        [Fact]
+        public async Task DrawMatchesAsync_ValidTournament_CallsGeneratorAndSavesMatches()
+        {
+            var tournamentId = 1;
+            _mockTournamentRepository
+                .Setup(r => r.GetByIdAsync(tournamentId))
+                .ReturnsAsync(new Tournament { Id = tournamentId });
+
+            var players = new List<Player> { new Player { Id = 1 } };
+            _mockTournamentRepository
+                .Setup(r => r.GetPlayersAsync(tournamentId))
+                .ReturnsAsync(players);
+
+            var expected = new List<SnookerTournamentAPI.Models.Match> {
+                new() { TournamentId = 1, Player1Id = 1 } };
+            _mockDrawGenerator
+                .Setup(s => s.GenerateMatches(tournamentId, players))
+                .Returns(expected);
+
+
+            var result = await _sut.DrawMatchesAsync(tournamentId);
+
+
+            _mockDrawGenerator
+                .Verify(s => s.GenerateMatches(tournamentId, players), Times.Once); // ändra till Once
+            _mockTournamentRepository
+                .Verify(s => s.AddMatchesAsync(expected), Times.Once);
+            Assert.Equal(expected, result);
+        }
+
     }
 }
