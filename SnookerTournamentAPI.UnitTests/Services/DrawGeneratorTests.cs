@@ -15,14 +15,6 @@ namespace SnookerTournamentAPI.UnitTests.Services
         }
 
 
-        // public List<Match> GenerateMatches(int tournamentId, List<Player> players)
-
-        // TODO KRAV-07:
-        // Kontrollera minst 8 deltagare och jämnt antal. AVKLARAT.
-        // Slumpa och para ihop spelarna.
-        // Varje spelare får förekomma en gång.
-        // Hantera även försök till otillåten lottning.
-
         [Fact]
         public void GenerateMatches_SevenPlayers_ThrowsInvalidOperationException()
         {
@@ -34,21 +26,11 @@ namespace SnookerTournamentAPI.UnitTests.Services
                 Assert.Throws<InvalidOperationException>(
                 () => _sut.GenerateMatches(1, players));
             Assert.Contains("8 spelare", exception.Message);
-            //Assert.Equal("Turnering måste ha minst 8 spelare registrerade!", exception.Message);
         }
 
-        //[Fact]
-        public void GenerateMatches_EightPlayers_ReturnsListOfMatches() // låtsas... ThrowsNotImplementedException()
-        {
-            var players = Enumerable.Range(1, 8)
-                .Select(id => new Player { Id = id }).ToList();
-
-
-            Assert.Throws<NotImplementedException>( () => _sut.GenerateMatches(1, players));            
-        }
 
         [Fact]
-        public void GenerateMatches_UnevenNumberOfPlayers_ThrowsInvalidOperationException()
+        public void GenerateMatches_NinePlayers_ThrowsInvalidOperationException()
         {
             var players = Enumerable.Range(1, 9)
                 .Select(id => new Player { Id = id }).ToList();
@@ -60,10 +42,13 @@ namespace SnookerTournamentAPI.UnitTests.Services
             Assert.Contains("jämnt antal spelare", exception.Message);
         }
 
-        [Fact]
-        public void GenerateMatches_EightPlayers_CreatesFourMatchesWithEachPlayerOnce()
+
+        [Theory]
+        [InlineData(8)]
+        [InlineData(16)]
+        public void GenerateMatches_ListOfPlayers_CreatesMatchesWithEachPlayerOnce(int numberOfPlayers)
         {
-            var players = Enumerable.Range(1, 8)
+            var players = Enumerable.Range(1, numberOfPlayers)
                 .Select(id => new Player { Id = id }).ToList();
 
             var matches = _sut.GenerateMatches(1, players);
@@ -72,9 +57,26 @@ namespace SnookerTournamentAPI.UnitTests.Services
                 .SelectMany(m => new[] { m.Player1Id, m.Player2Id })
                 .ToList();
 
-            Assert.Equal(players.Count / 2, matches.Count);
-            Assert.Equal(8, idsInDraw.Count);
-            Assert.Equal(8, idsInDraw.Distinct().Count());            
+            Assert.Equal(numberOfPlayers / 2, matches.Count);
+            Assert.Equal(numberOfPlayers, idsInDraw.Count);
+            Assert.Equal(numberOfPlayers, idsInDraw.Distinct().Count());
+        }
+
+        [Fact]
+        public void GenerateMatches_DifferentCalls_ProduceDifferentPairings()
+        {
+            var players = Enumerable.Range(1, 8)
+                .Select(id => new Player { Id = id }).ToList();
+
+            var pairingsA = new DrawGenerator(new Random(1))
+                .GenerateMatches(1, players)
+                .Select(m => (m.Player1Id, m.Player2Id));
+
+            var pairingsB = new DrawGenerator(new Random(2))
+                .GenerateMatches(1, players)
+                .Select(m => (m.Player1Id, m.Player2Id));
+
+            Assert.NotEqual(pairingsA, pairingsB);
         }
     }
 }

@@ -78,7 +78,6 @@ namespace SnookerTournamentAPI.Services
             // Skapa lottningen
             // Vad händer om någon försöker lotta sju spelare?
             var matches = _drawGenerator.GenerateMatches(tournamentId, players);
-            //var matches = CreateDraw(tournamentId, players);
 
             await _tournamentRepository.AddMatchesAsync(matches);
 
