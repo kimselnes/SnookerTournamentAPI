@@ -82,13 +82,13 @@ namespace SnookerTournamentAPI.UnitTests.Services
 
             _mockTournamentRepository
                 .Setup(r => r.IsPlayerRegisteredAsync(tournamentId, playerId))
-                .ReturnsAsync(true);
+                .ReturnsAsync(false);
 
             var result = await _sut.RegisterPlayerAsync(tournamentId, playerId);
 
-            Assert.Equal(RegistrationResult.AlreadyRegistered, result);
+            Assert.Equal(RegistrationResult.Success, result);
             _mockTournamentRepository.Verify(r => r
-                .AddRegistrationAsync(It.IsAny<TournamentRegistration>()), Times.Never);
+                .AddRegistrationAsync(It.IsAny<TournamentRegistration>()), Times.Once);
         }
 
 
