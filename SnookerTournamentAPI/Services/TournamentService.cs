@@ -7,12 +7,16 @@ namespace SnookerTournamentAPI.Services
     {
         private readonly ITournamentRepository _tournamentRepository;
         private readonly IPlayerRepository _playerRepository;
+        private readonly IDrawGenerator _drawGenerator;
 
-        public TournamentService(ITournamentRepository tournamentRepository,
-        IPlayerRepository playerRepository)
+        public TournamentService(
+            ITournamentRepository tournamentRepository,
+            IPlayerRepository playerRepository,
+            IDrawGenerator drawGenerator)
         {
             _tournamentRepository = tournamentRepository;
             _playerRepository = playerRepository;
+            _drawGenerator = drawGenerator;
         }
 
         public async Task<List<Tournament>> GetAllAsync()
@@ -73,7 +77,8 @@ namespace SnookerTournamentAPI.Services
 
             // Skapa lottningen
             // Vad händer om någon försöker lotta sju spelare?
-            var matches = CreateDraw(tournamentId, players);
+            var matches = _drawGenerator.GenerateMatches(tournamentId, players);
+            //var matches = CreateDraw(tournamentId, players);
 
             await _tournamentRepository.AddMatchesAsync(matches);
 

@@ -9,13 +9,16 @@ namespace SnookerTournamentAPI.UnitTests.Services
     {
         private readonly Mock<ITournamentRepository> _mockTournamentRepository;
         private readonly Mock<IPlayerRepository> _mockPlayerRepository;
+        private readonly Mock<IDrawGenerator> _mockDrawGenerator;
         private readonly TournamentService _sut;
 
         public TournamentServiceTests()
         {
             _mockTournamentRepository = new Mock<ITournamentRepository>();
             _mockPlayerRepository = new Mock<IPlayerRepository>();
-            _sut = new TournamentService(_mockTournamentRepository.Object, _mockPlayerRepository.Object);
+            _mockDrawGenerator = new Mock<IDrawGenerator>();
+
+            _sut = new TournamentService(_mockTournamentRepository.Object, _mockPlayerRepository.Object, _mockDrawGenerator.Object);
         }
 
 
@@ -103,6 +106,6 @@ namespace SnookerTournamentAPI.UnitTests.Services
 
 
             Assert.Equal(expected, result);
-        }
+        }        
     }
 }
