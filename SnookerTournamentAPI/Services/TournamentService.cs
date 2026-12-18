@@ -1,4 +1,5 @@
-﻿using SnookerTournamentAPI.Models;
+﻿using Microsoft.Identity.Client;
+using SnookerTournamentAPI.Models;
 using SnookerTournamentAPI.Repositories;
 
 namespace SnookerTournamentAPI.Services
@@ -72,6 +73,10 @@ namespace SnookerTournamentAPI.Services
 
         public async Task<List<Match>> DrawMatchesAsync(int tournamentId)
         {
+            var tournament = await _tournamentRepository.GetByIdAsync(tournamentId);
+            if (tournament == null)
+                throw new KeyNotFoundException($"Turneringen med id {tournamentId} finns inte.");
+
             var players = await _tournamentRepository
                 .GetPlayersAsync(tournamentId);
 
@@ -84,15 +89,10 @@ namespace SnookerTournamentAPI.Services
             return matches;
         }
 
-        private List<Match> CreateDraw(int tournamentId, List<Player> players)
-        {
-            // TODO KRAV-07:
-            // Kontrollera minst 8 deltagare och jämnt antal.
-            // Slumpa och para ihop spelarna.
-            // Varje spelare får förekomma en gång.
-            // Hantera även försök till otillåten lottning.
-
-            throw new NotImplementedException();
-        }
+        // TODO KRAV-07:
+        // Kontrollera minst 8 deltagare och jämnt antal.
+        // Slumpa och para ihop spelarna.
+        // Varje spelare får förekomma en gång.
+        // Hantera även försök till otillåten lottning.
     }
 }

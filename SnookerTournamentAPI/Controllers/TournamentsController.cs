@@ -1,8 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using SnookerTournamentAPI.Data;
-using SnookerTournamentAPI.Models;
+﻿using Microsoft.AspNetCore.Mvc;
 using SnookerTournamentAPI.Services;
 
 namespace SnookerTournamentAPI.Controllers
@@ -82,11 +78,22 @@ namespace SnookerTournamentAPI.Controllers
         [HttpPost("{id}/draw")]
         public async Task<IActionResult> DrawMatches(int id)
         {
-            var matches =
-                await _tournamentService.DrawMatchesAsync(id);
+            try
+            {
+                var matches =
+                    await _tournamentService.DrawMatchesAsync(id);
+                // här har vi ett serverfel tills DrawMatchesAsync implementerats.
+                return Ok(matches);
+            }
+            catch (InvalidOperationException ex)
+            {
 
-            // här har vi ett serverfel tills DrawMatchesAsync implementerats.
-            return Ok(matches);
+                return BadRequest(ex.Message);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
         }
     }
 }
