@@ -52,8 +52,5 @@ namespace SnookerTournamentAPI.UnitTests.Services
             Assert.Same(player, result);
             _mockRepository.Verify(r => r.AddAsync(player), Times.Once);
         }
-
-        
-
     }
 }
