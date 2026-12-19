@@ -1,4 +1,6 @@
-﻿namespace SnookerTournamentAPI.IntegrationTests.Controllers
+﻿using System.Net;
+
+namespace SnookerTournamentAPI.IntegrationTests.Controllers
 {
     public class PlayersApiTests : IClassFixture<TestWebApplicationFactory>
     {
@@ -15,7 +17,9 @@
         [Fact]
         public async Task GetPlayers_EmptyDatabase_ReturnsOk()
         {
+            var response = await _client.GetAsync("/api/players");
 
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         }
 
     }
