@@ -2,8 +2,8 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Identity.Client;
 using SnookerTournamentAPI.Data;
 
 namespace SnookerTournamentAPI.IntegrationTests
@@ -14,30 +14,23 @@ namespace SnookerTournamentAPI.IntegrationTests
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
+            builder.UseEnvironment("Testing");
+
             builder.ConfigureServices(services =>
             {
                 // Ta bort SQL Server-konfigurationen
-                //var descriptor = services.Single(
-                //    d => d.ServiceType == typeof(DbContextOptions<ApplicationDbContext>));
-                //services.Remove(descriptor);
                 services.Remove(
                     services.Single(
                         d => d.ServiceType == typeof(DbContextOptions<ApplicationDbContext>)));
 
                 // Skapa SQLite in-memory
-                _connection = new SqliteConnection("DataSource=:memory");
+                _connection = new SqliteConnection("DataSource=:memory:");
                 _connection.Open();
 
                 // Registrera ApplicationDbContext igen, nu med SQLite
                 services.AddDbContext<ApplicationDbContext>(options =>
                     options.UseSqlite(_connection));
-
-                // Skapa databasen
-                var serviceProvider = services.BuildServiceProvider();
-                using var scope = serviceProvider.CreateScope();
-                var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-                context.Database.EnsureCreated();
-            });        
+            });
         }
 
         public void ResetDatabase()
@@ -53,7 +46,7 @@ namespace SnookerTournamentAPI.IntegrationTests
             base.Dispose(disposing);
             if (disposing)
             {
-                _connection?.Dispose();                            
+                _connection?.Dispose();
             }
         }
     }
