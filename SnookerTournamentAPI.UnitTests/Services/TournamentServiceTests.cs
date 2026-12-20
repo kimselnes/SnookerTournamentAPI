@@ -1,4 +1,5 @@
 ﻿using Moq;
+using SnookerTournamentAPI.Migrations;
 using SnookerTournamentAPI.Models;
 using SnookerTournamentAPI.Repositories;
 using SnookerTournamentAPI.Services;
@@ -152,6 +153,45 @@ namespace SnookerTournamentAPI.UnitTests.Services
             _mockTournamentRepository
                 .Verify(s => s.AddMatchesAsync(expected), Times.Once);
             Assert.Equal(expected, result);
+        }
+
+
+        [Fact]
+        public async Task RegisterPlayerAsync_TournamentNotFound_ReturnsTournamentNotFound()
+        {
+            var tournamentId = 999;
+            var playerId = 1;
+
+            _mockTournamentRepository
+                .Setup(r => r.GetByIdAsync(tournamentId))
+                .ReturnsAsync((Tournament?)null);
+
+            var result = await _sut.RegisterPlayerAsync(tournamentId, playerId);
+
+            Assert.Equal(RegistrationResult.TournamentNotFound, result);
+            _mockTournamentRepository
+                .Verify(r => r.AddRegistrationAsync(It.IsAny<TournamentRegistration>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task RegisterPlayerAsync_PlayerNotFound_ReturnsPlayerNotFound()
+        {
+            var tournamentId = 1;
+            var playerId = 999;
+
+            _mockTournamentRepository
+                .Setup(r => r.GetByIdAsync(tournamentId))
+                .ReturnsAsync(new Tournament { Id = tournamentId });
+
+            _mockPlayerRepository
+                .Setup(r => r.GetByIdAsync(playerId))
+                .ReturnsAsync((Player?)null);
+
+            var result = await _sut.RegisterPlayerAsync(tournamentId, playerId);
+
+            Assert.Equal(RegistrationResult.PlayerNotFound, result);
+            _mockTournamentRepository
+                .Verify(r => r.AddRegistrationAsync(It.IsAny<TournamentRegistration>()), Times.Never);
         }
 
     }
