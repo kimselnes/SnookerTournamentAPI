@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using SnookerTournamentAPI.Data;
+using SnookerTournamentAPI.Models;
 
 namespace SnookerTournamentAPI.IntegrationTests
 {
@@ -48,6 +49,18 @@ namespace SnookerTournamentAPI.IntegrationTests
             {
                 _connection?.Dispose();
             }
+        }
+
+        public int CreateTournament(string name = "Test Tournament")
+        {
+            using var scope = Services.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+            var tounament = new Tournament { Name = name };
+            context.Tournaments.Add(tounament);
+            context.SaveChanges();
+
+            return tounament.Id;
         }
     }
 }
