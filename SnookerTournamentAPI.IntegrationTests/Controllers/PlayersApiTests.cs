@@ -34,7 +34,6 @@ namespace SnookerTournamentAPI.IntegrationTests.Controllers
                 Email = "ronnie@test.se"
             };
 
-
             var postResponse = await _client.PostAsJsonAsync("/api/players", newPlayer);
 
             Assert.Equal(HttpStatusCode.Created, postResponse.StatusCode);
