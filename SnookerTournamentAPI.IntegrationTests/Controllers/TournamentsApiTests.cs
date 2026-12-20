@@ -93,5 +93,19 @@ namespace SnookerTournamentAPI.IntegrationTests.Controllers
             Assert.Single(players2!);
         }
 
+        [Fact]
+        public async Task GetPlayers_EmptyTournament_ReturnsOkAndEmptyList()
+        {
+            var tournamentId = _factory.CreateTournament();
+
+
+            var getResponse = await _client.GetAsync($"/api/tournaments/{tournamentId}/players");
+            var players = await getResponse.Content.ReadFromJsonAsync<List<Player>>();
+
+
+            Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+            Assert.Empty(players!);
+        }
+
     }
 }
