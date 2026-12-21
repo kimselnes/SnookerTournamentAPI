@@ -1,5 +1,4 @@
 ﻿using Moq;
-using SnookerTournamentAPI.Migrations;
 using SnookerTournamentAPI.Models;
 using SnookerTournamentAPI.Repositories;
 using SnookerTournamentAPI.Services;
@@ -11,6 +10,7 @@ namespace SnookerTournamentAPI.UnitTests.Services
         private readonly Mock<ITournamentRepository> _mockTournamentRepository;
         private readonly Mock<IPlayerRepository> _mockPlayerRepository;
         private readonly Mock<IDrawGenerator> _mockDrawGenerator;
+        private readonly Mock<INotificationService> _mockNotificationService;
         private readonly TournamentService _sut;
 
         public TournamentServiceTests()
@@ -18,8 +18,13 @@ namespace SnookerTournamentAPI.UnitTests.Services
             _mockTournamentRepository = new Mock<ITournamentRepository>();
             _mockPlayerRepository = new Mock<IPlayerRepository>();
             _mockDrawGenerator = new Mock<IDrawGenerator>();
+            _mockNotificationService = new Mock<INotificationService>();
 
-            _sut = new TournamentService(_mockTournamentRepository.Object, _mockPlayerRepository.Object, _mockDrawGenerator.Object);
+            _sut = new TournamentService(
+                _mockTournamentRepository.Object, 
+                _mockPlayerRepository.Object, 
+                _mockDrawGenerator.Object, 
+                _mockNotificationService.Object);
         }
 
 
@@ -149,7 +154,7 @@ namespace SnookerTournamentAPI.UnitTests.Services
 
 
             _mockDrawGenerator
-                .Verify(s => s.GenerateMatches(tournamentId, players), Times.Once); // ändra till Once
+                .Verify(s => s.GenerateMatches(tournamentId, players), Times.Once);
             _mockTournamentRepository
                 .Verify(s => s.AddMatchesAsync(expected), Times.Once);
             Assert.Equal(expected, result);

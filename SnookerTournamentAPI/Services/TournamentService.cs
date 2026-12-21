@@ -1,5 +1,4 @@
-﻿using Microsoft.Identity.Client;
-using SnookerTournamentAPI.Models;
+﻿using SnookerTournamentAPI.Models;
 using SnookerTournamentAPI.Repositories;
 
 namespace SnookerTournamentAPI.Services
@@ -9,15 +8,19 @@ namespace SnookerTournamentAPI.Services
         private readonly ITournamentRepository _tournamentRepository;
         private readonly IPlayerRepository _playerRepository;
         private readonly IDrawGenerator _drawGenerator;
+        private readonly INotificationService _notificationService;
 
         public TournamentService(
             ITournamentRepository tournamentRepository,
             IPlayerRepository playerRepository,
-            IDrawGenerator drawGenerator)
+            IDrawGenerator drawGenerator,
+            INotificationService notificationService)
+
         {
             _tournamentRepository = tournamentRepository;
             _playerRepository = playerRepository;
             _drawGenerator = drawGenerator;
+            _notificationService = notificationService;
         }
 
         public async Task<List<Tournament>> GetAllAsync()
@@ -62,6 +65,7 @@ namespace SnookerTournamentAPI.Services
             };
 
             await _tournamentRepository.AddRegistrationAsync(registration);
+            await _notificationService.SendRegistrationConfirmationAsync(player);
 
             return RegistrationResult.Success;
         }

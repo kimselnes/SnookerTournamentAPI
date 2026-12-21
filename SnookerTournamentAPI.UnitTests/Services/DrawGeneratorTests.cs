@@ -1,7 +1,5 @@
-﻿using Moq;
-using SnookerTournamentAPI.Models;
+﻿using SnookerTournamentAPI.Models;
 using SnookerTournamentAPI.Services;
-using System.Numerics;
 
 namespace SnookerTournamentAPI.UnitTests.Services
 {
@@ -22,7 +20,7 @@ namespace SnookerTournamentAPI.UnitTests.Services
                 .Select(id => new Player { Id = id }).ToList();
 
 
-            var exception = 
+            var exception =
                 Assert.Throws<InvalidOperationException>(
                 () => _sut.GenerateMatches(1, players));
             Assert.Contains("8 spelare", exception.Message);

@@ -1,5 +1,4 @@
 ﻿using SnookerTournamentAPI.Models;
-using System.Drawing;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -85,7 +84,7 @@ namespace SnookerTournamentAPI.IntegrationTests.Controllers
             var players2 = await getResponse2.Content.ReadFromJsonAsync<List<Player>>();
 
 
-            Assert.Contains(players1!, p => p.Id == createdPlayer1.Id);            
+            Assert.Contains(players1!, p => p.Id == createdPlayer1.Id);
             Assert.Contains(players2!, p => p.Id == createdPlayer2.Id);
             Assert.DoesNotContain(players1!, p => p.Id == createdPlayer2.Id);
             Assert.DoesNotContain(players2!, p => p.Id == createdPlayer1.Id);

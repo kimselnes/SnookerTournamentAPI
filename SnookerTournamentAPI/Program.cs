@@ -26,6 +26,7 @@ namespace SnookerTournamentAPI
             builder.Services.AddScoped<ITournamentService, TournamentService>();
             builder.Services.AddScoped<IDrawGenerator, DrawGenerator>();
             builder.Services.AddSingleton<Random>(new Random());
+            builder.Services.AddScoped<INotificationService, EmailNotificationService>();
 
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
