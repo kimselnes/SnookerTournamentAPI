@@ -34,7 +34,8 @@ namespace SnookerTournamentAPI.IntegrationTests.Controllers
             var tournamentId = _factory.CreateTournament();
 
 
-            var postResponse = await _client.PostAsJsonAsync($"/api/tournaments/{tournamentId}/registrations", createdPlayer!.Id);
+            var postResponse = await _client.PostAsJsonAsync(
+                $"/api/tournaments/{tournamentId}/registrations", createdPlayer!.Id);
 
 
             Assert.Equal(HttpStatusCode.OK, postResponse.StatusCode);
@@ -52,7 +53,8 @@ namespace SnookerTournamentAPI.IntegrationTests.Controllers
             var tournamentId = _factory.CreateTournament();
 
 
-            var postResponse = await _client.PostAsJsonAsync($"/api/tournaments/{tournamentId}/registrations", 99999);
+            var postResponse = await _client.PostAsJsonAsync(
+                $"/api/tournaments/{tournamentId}/registrations", 99999);
 
 
             Assert.Equal(HttpStatusCode.NotFound, postResponse.StatusCode);
@@ -63,6 +65,35 @@ namespace SnookerTournamentAPI.IntegrationTests.Controllers
 
 
             Assert.Empty(players!);
+        }
+
+        [Fact]
+        public async Task RegisterPlayer_WithNotificationServiceInChain_ReturnsOk()
+        {
+            var newPlayer = new Player
+            {
+                FirstName = "John",
+                LastName = "Higgins",
+                Email = "john@example.com"
+            };
+
+            var createPlayerResponse = await _client.PostAsJsonAsync("/api/players", newPlayer);
+            var createdPlayer = await createPlayerResponse.Content.ReadFromJsonAsync<Player>();
+
+            var tournamentId = _factory.CreateTournament();
+
+
+            var postResponse = await _client.PostAsJsonAsync(
+                $"/api/tournaments/{tournamentId}/registrations", createdPlayer!.Id);
+
+
+            Assert.Equal(HttpStatusCode.OK, postResponse.StatusCode);
+
+
+            var getResponse = await _client.GetAsync($"/api/tournaments/{tournamentId}/players");
+            var players = await getResponse.Content.ReadFromJsonAsync<List<Player>>();
+
+            Assert.Contains(players!, p => p.Id == createdPlayer.Id);
         }
     }
 }
