@@ -100,6 +100,50 @@ namespace SnookerTournamentAPI.IntegrationTests.Controllers
         }
 
         [Fact]
+        public async Task RegisterPlayer_TournamentAlreadyFull_ReturnsConflict()
+        {
+            var tournamentId = _factory.CreateTournament();
+
+            for (int i = 0; i < 16; i++)
+            {
+                var newPlayer = new Player
+                {
+                    FirstName = $"Player{i}",
+                    LastName = "Test",
+                    Email = $"player{i}@test.se"
+                };
+
+                var createPlayerResponse = await _client.PostAsJsonAsync("/api/players", newPlayer);
+                var createdPlayer = await createPlayerResponse.Content.ReadFromJsonAsync<Player>();
+
+                await _client.PostAsJsonAsync(
+                $"/api/tournaments/{tournamentId}/registrations", createdPlayer!.Id);
+            }
+
+            var extraPlayer = new Player
+            {
+                FirstName = $"Extra",
+                LastName = "Test",
+                Email = $"extra@test.se"
+            };
+
+            var extraCreatePlayerResponse = await _client.PostAsJsonAsync("/api/players", extraPlayer);
+            var extraCreatedPlayer = await extraCreatePlayerResponse.Content.ReadFromJsonAsync<Player>();
+
+
+            var postResponse = await _client.PostAsJsonAsync(
+                $"/api/tournaments/{tournamentId}/registrations", extraCreatedPlayer!.Id);
+
+
+            Assert.Equal(HttpStatusCode.Conflict, postResponse.StatusCode);
+
+            var getResponse = await _client.GetAsync($"/api/tournaments/{tournamentId}/players");
+            var players = await getResponse.Content.ReadFromJsonAsync<List<Player>>();
+
+            Assert.Equal(16, players!.Count);
+        }
+
+        [Fact]
         public async Task RegisterPlayer_WithNotificationServiceInChain_ReturnsOk()
         {
             var newPlayer = new Player
