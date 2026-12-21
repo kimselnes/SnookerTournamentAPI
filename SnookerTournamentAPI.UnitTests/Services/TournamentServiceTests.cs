@@ -199,5 +199,30 @@ namespace SnookerTournamentAPI.UnitTests.Services
                 .Verify(r => r.AddRegistrationAsync(It.IsAny<TournamentRegistration>()), Times.Never);
         }
 
+        [Fact]
+        public async Task RegisterPlayerAsync_SuccessfulRegistration_SendsNotificationOnce()
+        {
+            var tournamentId = 1;
+            _mockTournamentRepository
+                .Setup(r => r.GetByIdAsync(tournamentId))
+                .ReturnsAsync(new Tournament { Id = tournamentId });
+
+            var playerId = 1;
+            _mockPlayerRepository
+                .Setup(r => r.GetByIdAsync(playerId))
+                .ReturnsAsync(new Player { Id = playerId });
+
+            _mockTournamentRepository
+                .Setup(r => r.IsPlayerRegisteredAsync(tournamentId, playerId))
+                .ReturnsAsync(false);
+
+
+            var result = await _sut.RegisterPlayerAsync(tournamentId, playerId);
+
+
+            _mockNotificationService.Verify(s => s.SendRegistrationConfirmationAsync(It.IsAny<Player>()), Times.Once);
+            Assert.Equal(RegistrationResult.Success, result);
+        }
+
     }
 }
