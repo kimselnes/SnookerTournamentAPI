@@ -6,12 +6,14 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using SnookerTournamentAPI.Data;
 using SnookerTournamentAPI.Models;
+using SnookerTournamentAPI.Services;
 
 namespace SnookerTournamentAPI.IntegrationTests
 {
     public class TestWebApplicationFactory : WebApplicationFactory<Program>
     {
         private SqliteConnection _connection = null!;
+        public TestNotificationService TestNotificationService { get; set; } = new();
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
@@ -23,6 +25,12 @@ namespace SnookerTournamentAPI.IntegrationTests
                 services.Remove(
                     services.Single(
                         d => d.ServiceType == typeof(DbContextOptions<ApplicationDbContext>)));
+
+                // Byt ut Notification mot en testimplemantation
+                services.Remove(
+                    services.Single(
+                        d => d.ServiceType == typeof(INotificationService)));
+                services.AddSingleton<INotificationService>(TestNotificationService);
 
                 // Skapa SQLite in-memory
                 _connection = new SqliteConnection("DataSource=:memory:");
@@ -36,6 +44,8 @@ namespace SnookerTournamentAPI.IntegrationTests
 
         public void ResetDatabase()
         {
+            TestNotificationService.SentPlayers.Clear();
+
             using var scope = Services.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             context.Database.EnsureDeleted();
@@ -56,11 +66,11 @@ namespace SnookerTournamentAPI.IntegrationTests
             using var scope = Services.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-            var tounament = new Tournament { Name = name };
-            context.Tournaments.Add(tounament);
+            var tournament = new Tournament { Name = name };
+            context.Tournaments.Add(tournament);
             context.SaveChanges();
 
-            return tounament.Id;
+            return tournament.Id;
         }
     }
 }

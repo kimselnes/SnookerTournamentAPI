@@ -80,20 +80,18 @@ namespace SnookerTournamentAPI.IntegrationTests.Controllers
             var createPlayerResponse = await _client.PostAsJsonAsync("/api/players", newPlayer);
             var createdPlayer = await createPlayerResponse.Content.ReadFromJsonAsync<Player>();
 
+            _factory.TestNotificationService.SentPlayers.Clear();
+
+
             var tournamentId = _factory.CreateTournament();
 
 
             var postResponse = await _client.PostAsJsonAsync(
                 $"/api/tournaments/{tournamentId}/registrations", createdPlayer!.Id);
 
-
             Assert.Equal(HttpStatusCode.OK, postResponse.StatusCode);
-
-
-            var getResponse = await _client.GetAsync($"/api/tournaments/{tournamentId}/players");
-            var players = await getResponse.Content.ReadFromJsonAsync<List<Player>>();
-
-            Assert.Contains(players!, p => p.Id == createdPlayer.Id);
+            Assert.Single(_factory.TestNotificationService.SentPlayers);
+            Assert.Contains(_factory.TestNotificationService.SentPlayers, p => p.Id == createdPlayer.Id);
         }
     }
 }
