@@ -68,6 +68,38 @@ namespace SnookerTournamentAPI.IntegrationTests.Controllers
         }
 
         [Fact]
+        public async Task RegisterPlayer_SamePlayersRegisteredTwice_ReturnsConflict()
+        {
+            var newPlayer = new Player
+            {
+                FirstName = "Ronnie",
+                LastName = "O'Sullivan",
+                Email = "ronnie@test.se"
+            };
+
+            var createPlayerResponse = await _client.PostAsJsonAsync("/api/players", newPlayer);
+            var createdPlayer = await createPlayerResponse.Content.ReadFromJsonAsync<Player>();
+
+            var tournamentId = _factory.CreateTournament();
+
+            // First registering - Success
+            await _client.PostAsJsonAsync(
+                $"/api/tournaments/{tournamentId}/registrations", createdPlayer!.Id);
+
+            // Second registering - AlreadyRegistered
+            var secondResponse = await _client.PostAsJsonAsync(
+                $"/api/tournaments/{tournamentId}/registrations", createdPlayer!.Id);
+
+            Assert.Equal(HttpStatusCode.Conflict, secondResponse.StatusCode);
+
+            var getResponse = await _client.GetAsync($"/api/tournaments/{tournamentId}/players");
+            var players = await getResponse.Content.ReadFromJsonAsync<List<Player>>();
+
+            // Only one player should be registered
+            Assert.Single(players!);
+        }
+
+        [Fact]
         public async Task RegisterPlayer_WithNotificationServiceInChain_ReturnsOk()
         {
             var newPlayer = new Player
