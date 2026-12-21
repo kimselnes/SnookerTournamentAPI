@@ -46,19 +46,6 @@ namespace SnookerTournamentAPI.Controllers
 
                 return Conflict(ex.Message);
             }
-
-
-            //try
-            //{
-            //    var createdPlayer = await _playerService.CreateAsync(player);
-
-            //    return CreatedAtAction(nameof(GetById), new { id = createdPlayer.Id }, createdPlayer);
-            //}
-            //catch (InvalidOperationException ex)
-            //{
-
-            //    return Conflict(ex.Message);
-            //}
         }
     }
 }

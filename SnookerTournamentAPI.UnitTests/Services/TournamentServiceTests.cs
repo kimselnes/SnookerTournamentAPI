@@ -29,7 +29,7 @@ namespace SnookerTournamentAPI.UnitTests.Services
 
 
         [Fact]
-        public async Task RegisterPlayerAsync_IfPlayerAlreadyRegistered_ReturnAlreadyRegistered()
+        public async Task RegisterPlayerAsync_IfPlayerAlreadyRegistered_ReturnsAlreadyRegistered()
         {
             var tournamentId = 1;
             _mockTournamentRepository
@@ -111,7 +111,7 @@ namespace SnookerTournamentAPI.UnitTests.Services
             var result = await _sut.RegisterPlayerAsync(tournamentId, playerId);
 
 
-            Assert.Equal(expected, result);
+            Assert.Equal(expected, result); 
         }
 
         [Fact]
@@ -222,6 +222,100 @@ namespace SnookerTournamentAPI.UnitTests.Services
 
             _mockNotificationService.Verify(s => s.SendRegistrationConfirmationAsync(It.IsAny<Player>()), Times.Once);
             Assert.Equal(RegistrationResult.Success, result);
+        }
+
+        [Theory]
+        [InlineData(RegistrationResult.TournamentNotFound)]
+        [InlineData(RegistrationResult.PlayerNotFound)]
+        [InlineData(RegistrationResult.AlreadyRegistered)]
+        [InlineData(RegistrationResult.TournamentFull)]
+        [InlineData(RegistrationResult.Success)]
+        public async Task RegisterPlayerAsync_NotificationSentOnlyOnSuccessfulRegistration(
+            RegistrationResult expectedResult)
+        {
+            var tournamentId = 0;
+            var playerId = 0;
+
+            if (expectedResult == RegistrationResult.Success)
+            {
+                tournamentId = 1;
+                _mockTournamentRepository
+                    .Setup(r => r.GetByIdAsync(tournamentId))
+                    .ReturnsAsync(new Tournament { Id = tournamentId });
+
+                playerId = 1;
+                _mockPlayerRepository
+                    .Setup(r => r.GetByIdAsync(playerId))
+                    .ReturnsAsync(new Player { Id = playerId });
+
+                _mockTournamentRepository
+                    .Setup(r => r.IsPlayerRegisteredAsync(tournamentId, playerId))
+                    .ReturnsAsync(false);
+            }
+            else if (expectedResult == RegistrationResult.TournamentNotFound)
+            {
+                tournamentId = 999;
+                _mockTournamentRepository
+                .Setup(r => r.GetByIdAsync(tournamentId))
+                .ReturnsAsync((Tournament?)null);
+            }
+            else if (expectedResult == RegistrationResult.PlayerNotFound)
+            {
+                tournamentId = 1;
+                _mockTournamentRepository
+                    .Setup(r => r.GetByIdAsync(tournamentId))
+                    .ReturnsAsync(new Tournament { Id = tournamentId });
+
+                playerId = 999;
+                _mockPlayerRepository
+                    .Setup(r => r.GetByIdAsync(playerId))
+                    .ReturnsAsync((Player?)null);
+            }
+            else if (expectedResult == RegistrationResult.AlreadyRegistered)
+            {
+                tournamentId = 1;
+                _mockTournamentRepository
+                    .Setup(r => r.GetByIdAsync(tournamentId))
+                    .ReturnsAsync(new Tournament { Id = tournamentId });
+
+                playerId = 1;
+                _mockPlayerRepository
+                    .Setup(r => r.GetByIdAsync(playerId))
+                    .ReturnsAsync(new Player { Id = playerId });
+
+                _mockTournamentRepository
+                    .Setup(r => r.IsPlayerRegisteredAsync(tournamentId, playerId))
+                    .ReturnsAsync(true);
+            }
+            else if (expectedResult == RegistrationResult.TournamentFull)
+            {
+                tournamentId = 1;
+                _mockTournamentRepository
+                    .Setup(r => r.GetByIdAsync(tournamentId))
+                    .ReturnsAsync(new Tournament { Id = tournamentId });
+
+                playerId = 1;
+                _mockPlayerRepository
+                    .Setup(r => r.GetByIdAsync(playerId))
+                    .ReturnsAsync(new Player { Id = playerId });
+
+                _mockTournamentRepository
+                    .Setup(r => r.IsPlayerRegisteredAsync(tournamentId, playerId))
+                    .ReturnsAsync(false);
+
+                _mockTournamentRepository
+                    .Setup(r => r.GetRegistrationCountAsync(tournamentId))
+                    .ReturnsAsync(16);
+            }
+
+
+            var result = await _sut.RegisterPlayerAsync(tournamentId, playerId);
+
+
+            Assert.Equal(expectedResult, result);
+
+           var times = expectedResult == RegistrationResult.Success ? Times.Once() : Times.Never();
+            _mockNotificationService.Verify(s => s.SendRegistrationConfirmationAsync(It.IsAny<Player>()), times);
         }
 
     }
