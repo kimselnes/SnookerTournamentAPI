@@ -12,7 +12,7 @@ namespace SnookerTournamentAPI.Services
 
         public List<Match> GenerateMatches(int tournamentId, List<Player> players)
         {
-            // TODO KRAV-07:
+            //  KRAV-07:
             // Kontrollera minst 8 deltagare och jämnt antal.
             // Slumpa och para ihop spelarna.
             // Varje spelare får förekomma en gång.

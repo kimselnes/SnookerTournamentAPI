@@ -106,5 +106,126 @@ namespace SnookerTournamentAPI.IntegrationTests.Controllers
             Assert.Empty(players!);
         }
 
+        [Fact]
+        public async Task DrawMatches_EightPlayers_ReturnsOk()
+        {
+            var tournamentId = _factory.CreateTournament();
+
+            for (int i = 0; i < 8; i++)
+            {
+                var newPlayer = new Player
+                {
+                    FirstName = $"Player{i}",
+                    LastName = "Test",
+                    Email = $"player{i}@test.se"
+                };
+
+                var createPlayerResponse = await _client.PostAsJsonAsync("/api/players", newPlayer);
+                var createdPlayer = await createPlayerResponse.Content.ReadFromJsonAsync<Player>();
+
+                await _client.PostAsJsonAsync(
+                $"/api/tournaments/{tournamentId}/registrations", createdPlayer!.Id);
+            }
+
+
+            var postResponse = await _client.PostAsync(
+                $"/api/tournaments/{tournamentId}/draw", null);
+
+
+            Assert.Equal(HttpStatusCode.OK, postResponse.StatusCode);
+
+            var matches = await postResponse.Content.ReadFromJsonAsync<List<Match>>();
+            Assert.Equal(4, matches!.Count);
+
+            var idsInDraw = matches
+                .SelectMany(m => new[] { m.Player1Id, m.Player2Id })
+                .ToList();
+            Assert.Equal(8, idsInDraw.Distinct().Count());
+        }
+
+        [Fact]
+        public async Task DrawMatches_SevenPlayers_ReturnsBadRequest()
+        {
+            var tournamentId = _factory.CreateTournament();
+
+            for (int i = 0; i < 7; i++)
+            {
+                var newPlayer = new Player
+                {
+                    FirstName = $"Player{i}",
+                    LastName = "Test",
+                    Email = $"player{i}@test.se"
+                };
+
+                var createPlayerResponse = await _client.PostAsJsonAsync("/api/players", newPlayer);
+                var createdPlayer = await createPlayerResponse.Content.ReadFromJsonAsync<Player>();
+
+                await _client.PostAsJsonAsync(
+                $"/api/tournaments/{tournamentId}/registrations", createdPlayer!.Id);                                
+            }
+
+
+            var postResponse = await _client.PostAsync(
+                $"/api/tournaments/{tournamentId}/draw", null);
+
+
+            Assert.Equal(HttpStatusCode.BadRequest, postResponse.StatusCode);
+        }
+
+        [Fact]
+        public async Task DrawMatches_UnknownId_ReturnsNotFound()
+        {
+            var tournamentId = 9999;
+
+
+            var postResponse = await _client.PostAsync(
+                $"/api/tournaments/{tournamentId}/draw", null);
+
+
+            Assert.Equal(HttpStatusCode.NotFound, postResponse.StatusCode);
+        }
+
+        [Fact]
+        public async Task GetAll_TournamentExists_ReturnsOk()
+        {
+            var tournamentId = _factory.CreateTournament();
+
+
+            var getResponse = await _client.GetAsync(
+                $"/api/tournaments/");
+
+
+            Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+
+            var tournaments = await getResponse.Content.ReadFromJsonAsync<List<Tournament>>();
+            Assert.Contains(tournaments!, t => t.Id == tournamentId);
+        }
+
+        [Fact]
+        public async Task GetById_KnownId_ReturnsOk()
+        {
+            var tournamentId = _factory.CreateTournament();
+
+
+            var getResponse = await _client.GetAsync(
+                $"/api/tournaments/{tournamentId}");
+                
+
+            Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);            
+        }
+
+        [Fact]
+        public async Task GetById_UnknownId_ReturnsNotFound()
+        {
+            var tournamentId = 9999;
+
+
+            var getResponse = await _client.GetAsync(
+                $"/api/tournaments/{tournamentId}");
+
+
+            Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
+        }
+
     }
 }
