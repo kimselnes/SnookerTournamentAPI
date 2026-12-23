@@ -82,11 +82,9 @@ namespace SnookerTournamentAPI.IntegrationTests.Controllers
 
             var tournamentId = _factory.CreateTournament();
 
-            // First registering - Success
             await _client.PostAsJsonAsync(
                 $"/api/tournaments/{tournamentId}/registrations", createdPlayer!.Id);
 
-            // Second registering - AlreadyRegistered
             var secondResponse = await _client.PostAsJsonAsync(
                 $"/api/tournaments/{tournamentId}/registrations", createdPlayer!.Id);
 
@@ -95,7 +93,6 @@ namespace SnookerTournamentAPI.IntegrationTests.Controllers
             var getResponse = await _client.GetAsync($"/api/tournaments/{tournamentId}/players");
             var players = await getResponse.Content.ReadFromJsonAsync<List<Player>>();
 
-            // Only one player should be registered
             Assert.Single(players!);
         }
 
